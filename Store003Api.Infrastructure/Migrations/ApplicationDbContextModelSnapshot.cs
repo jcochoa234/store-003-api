@@ -38,6 +38,14 @@ namespace Store003Api.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("affected_columns");
 
+                    b.Property<string>("ChangedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("changed_by");
+
+                    b.Property<string>("ChangedById")
+                        .HasColumnType("text")
+                        .HasColumnName("changed_by_id");
+
                     b.Property<string>("EntityName")
                         .IsRequired()
                         .HasColumnType("text")
@@ -51,14 +59,6 @@ namespace Store003Api.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("old_values");
 
-                    b.Property<string>("ChangedById")
-                        .HasColumnType("text")
-                        .HasColumnName("changed_by_id");
-
-                    b.Property<string>("ChangedBy")
-                        .HasColumnType("text")
-                        .HasColumnName("changed_by");
-
                     b.Property<string>("PrimaryKey")
                         .HasColumnType("text")
                         .HasColumnName("primary_key");
@@ -69,7 +69,56 @@ namespace Store003Api.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("audit_entries");
+                    b.ToTable("audit_entries", (string)null);
+                });
+
+            modelBuilder.Entity("Store003Api.Domain.Entities.Brand", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("slug");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_brands_name");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ix_brands_slug");
+
+                    b.ToTable("brands", (string)null);
                 });
 
             modelBuilder.Entity("Store003Api.Domain.Entities.Category", b =>
@@ -115,6 +164,10 @@ namespace Store003Api.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("BrandId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("brand_id");
+
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("uuid")
                         .HasColumnName("category_id");
@@ -144,6 +197,9 @@ namespace Store003Api.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BrandId")
+                        .HasDatabaseName("ix_products_brand_id");
+
                     b.HasIndex("CategoryId");
 
                     b.ToTable("products", (string)null);
@@ -151,13 +207,25 @@ namespace Store003Api.Infrastructure.Migrations
 
             modelBuilder.Entity("Store003Api.Domain.Entities.Product", b =>
                 {
+                    b.HasOne("Store003Api.Domain.Entities.Brand", "Brand")
+                        .WithMany("Products")
+                        .HasForeignKey("BrandId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Store003Api.Domain.Entities.Category", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("Brand");
+
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("Store003Api.Domain.Entities.Brand", b =>
+                {
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("Store003Api.Domain.Entities.Category", b =>

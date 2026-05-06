@@ -7,5 +7,7 @@ public record ProductDto(
     string Name,
     decimal Price,
     Guid CategoryId,
-    StatusDataPolicy Status
+    StatusDataPolicy Status,
+    Guid? BrandId,
+    string? BrandName
 );

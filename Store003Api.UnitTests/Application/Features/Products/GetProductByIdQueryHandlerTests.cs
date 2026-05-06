@@ -22,7 +22,7 @@ public class GetProductByIdQueryHandlerTests
         // Arrange
         var categoryId = Guid.NewGuid();
         var product = Product.Create("Laptop", 999m, categoryId);
-        _productRepository.GetByIdAsync(product.Id, Arg.Any<CancellationToken>()).Returns(product);
+        _productRepository.GetByIdWithBrandAsync(product.Id, Arg.Any<CancellationToken>()).Returns(product);
 
         var query = new GetProductByIdQuery(product.Id);
 
@@ -42,7 +42,7 @@ public class GetProductByIdQueryHandlerTests
     {
         // Arrange
         var productId = Guid.NewGuid();
-        _productRepository.GetByIdAsync(productId, Arg.Any<CancellationToken>()).Returns((Product?)null);
+        _productRepository.GetByIdWithBrandAsync(productId, Arg.Any<CancellationToken>()).Returns((Product?)null);
 
         var query = new GetProductByIdQuery(productId);
 

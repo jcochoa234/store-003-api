@@ -49,9 +49,9 @@ public class ProductsController : ApiController
     [ProducesResponseType(typeof(PagedResponse<ProductDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> GetProducts([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null, [FromQuery] string? sortField = null, [FromQuery] string? sortOrder = null, [FromQuery] string? status = null, [FromQuery] string? categoryId = null, [FromQuery] decimal? minPrice = null, [FromQuery] decimal? maxPrice = null)
+    public async Task<IActionResult> GetProducts([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null, [FromQuery] string? sortField = null, [FromQuery] string? sortOrder = null, [FromQuery] string? status = null, [FromQuery] string? categoryId = null, [FromQuery] decimal? minPrice = null, [FromQuery] decimal? maxPrice = null, [FromQuery] string? brandId = null)
     {
-        var result = await Mediator.Send(new GetProductsQuery(page, pageSize, search, sortField, sortOrder, status, categoryId, minPrice, maxPrice));
+        var result = await Mediator.Send(new GetProductsQuery(page, pageSize, search, sortField, sortOrder, status, categoryId, minPrice, maxPrice, brandId));
         return result.Match(Ok, HandleFailure);
     }
 

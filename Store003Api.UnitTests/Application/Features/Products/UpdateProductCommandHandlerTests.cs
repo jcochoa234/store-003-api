@@ -10,12 +10,13 @@ public class UpdateProductCommandHandlerTests
 {
     private readonly IProductRepository _productRepository = Substitute.For<IProductRepository>();
     private readonly ICategoryRepository _categoryRepository = Substitute.For<ICategoryRepository>();
+    private readonly IBrandRepository _brandRepository = Substitute.For<IBrandRepository>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly UpdateProductCommandHandler _sut;
 
     public UpdateProductCommandHandlerTests()
     {
-        _sut = new UpdateProductCommandHandler(_productRepository, _categoryRepository, _unitOfWork);
+        _sut = new UpdateProductCommandHandler(_productRepository, _categoryRepository, _brandRepository, _unitOfWork);
     }
 
     [Fact]
