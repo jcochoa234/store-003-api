@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    command: dotnet watch run --project Store003Api.Api/Store003Api.Api.csproj
+    volumes:
+      - .:/src
+    working_dir: /src
+    environment:
+      - DOTNET_USE_POLLING_FILE_WATCHER=1
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=db;Database=SSTemplateDb;Username=postgres;Password=postgres
+    ports:
+      - "8080:8080"

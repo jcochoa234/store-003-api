@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: sstemplate_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: SSTemplateDb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d SSTemplateDb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.1
+    container_name: sstemplate_keycloak
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    command: start-dev
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.57
+    container_name: sstemplate_jaeger
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    ports:
+      - "16686:16686"  # Jaeger UI  →  http://localhost:16686
+      - "4317:4317"    # OTLP gRPC receiver
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sstemplate_api
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=db;Database=SSTemplateDb;Username=postgres;Password=postgres
+      - JwtSettings__Authority=http://keycloak:8080/realms/SSTemplateRealm
+      - JwtSettings__Audience=account
+      - JwtSettings__RequireHttpsMetadata=false
+      - Observability__ServiceName=Store003Api.Api
+      - Observability__OtlpEndpoint=http://jaeger:4317
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      jaeger:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

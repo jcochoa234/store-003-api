@@ -1,0 +1,54 @@
+## Build output
+bin/
+obj/
+out/
+
+## User-specific files
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+
+## Publish output
+publish/
+**/publish/
+
+## Logs
+Logs/
+*.log
+
+## Secrets & sensitive configuration
+# Keep appsettings.json (base config with non-sensitive defaults)
+# Override sensitive values via environment variables or user secrets
+appsettings.Production.json
+appsettings.Staging.json
+secrets.json
+.env
+.env.*
+!.env.example
+
+## User secrets (dotnet user-secrets)
+secrets/
+
+## Docker overrides with real credentials
+docker-compose.override.yml
+
+## EF Core migrations temp files
+*.mdf
+*.ldf
+
+## OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+## NuGet
+*.nupkg
+.nuget/
+
+## Test results
+TestResults/
+coverage/
+*.trx
+*.coveragexml

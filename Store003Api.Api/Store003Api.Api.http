@@ -1,0 +1,6 @@
+@Store003Api.Api_HostAddress = http://localhost:5273
+
+GET {{Store003Api.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

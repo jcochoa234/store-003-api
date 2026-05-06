@@ -1,0 +1,94 @@
+stages:
+  - build
+  - test
+  - docker
+
+variables:
+  DOTNET_VERSION: "10.0"
+
+# ─── Default image + NuGet cache shared across all jobs ─────────────────────
+default:
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  cache:
+    key:
+      files:
+        - "**/*.csproj"
+    paths:
+      - .nuget/
+
+# ─── Build ───────────────────────────────────────────────────────────────────
+build:
+  stage: build
+  script:
+    - dotnet restore Store003Api.slnx --packages .nuget
+    - dotnet build Store003Api.slnx --no-restore -c Release
+  artifacts:
+    # Share compiled output with test and docker jobs
+    paths:
+      - "*/bin/"
+      - "*/obj/"
+    expire_in: 1 hour
+
+# ─── Unit Tests ──────────────────────────────────────────────────────────────
+unit-tests:
+  stage: test
+  needs: [build]
+  script:
+    - dotnet test Store003Api.UnitTests/Store003Api.UnitTests.csproj
+        --no-build -c Release
+        --logger "trx;LogFileName=unit-tests.trx"
+        --collect:"XPlat Code Coverage"
+        --results-directory ./test-results
+  coverage: '/Total\s*\|\s*([\d.]+)/'
+  artifacts:
+    when: always
+    paths:
+      - test-results/
+    expire_in: 1 week
+
+# ─── Integration Tests ───────────────────────────────────────────────────────
+# Requires Docker-in-Docker so Testcontainers can pull the PostgreSQL image.
+integration-tests:
+  stage: test
+  needs: [build]
+  services:
+    - name: docker:27-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    # Tells Testcontainers to connect to the DinD host for port mapping
+    TESTCONTAINERS_HOST_OVERRIDE: "docker"
+    DOTNET_ENVIRONMENT: Development
+  script:
+    - dotnet test Store003Api.IntegrationTests/Store003Api.IntegrationTests.csproj
+        --no-build -c Release
+        --logger "trx;LogFileName=integration-tests.trx"
+        --results-directory ./test-results
+  artifacts:
+    when: always
+    paths:
+      - test-results/
+    expire_in: 1 week
+
+# ─── Docker Build ────────────────────────────────────────────────────────────
+# Builds and optionally pushes the Docker image to the GitLab Container Registry.
+docker-build:
+  stage: docker
+  image: docker:27
+  needs: [unit-tests]
+  services:
+    - name: docker:27-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .
+    - docker build -t $CI_REGISTRY_IMAGE:latest .
+    # Uncomment to push to GitLab Container Registry:
+    # - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    # - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    # - docker push $CI_REGISTRY_IMAGE:latest
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"
