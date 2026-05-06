@@ -35,10 +35,18 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
                .HasColumnName("status")
                .IsRequired();
         
+        builder.Property(p => p.BrandId).HasColumnName("brand_id").IsRequired(false);
+        builder.HasIndex(p => p.BrandId).HasDatabaseName("ix_products_brand_id");
+
         builder.HasOne(p => p.Category)
                .WithMany(c => c.Products)
                .HasForeignKey(p => p.CategoryId)
                .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(p => p.Brand)
+               .WithMany(b => b.Products)
+               .HasForeignKey(p => p.BrandId)
+               .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasQueryFilter(p => p.Status != StatusDataPolicy.Deleted);
     }

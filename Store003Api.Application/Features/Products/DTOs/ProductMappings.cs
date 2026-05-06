@@ -11,7 +11,9 @@ public static class ProductMappings
             product.Name,
             product.Price,
             product.CategoryId,
-            product.Status
+            product.Status,
+            product.BrandId,
+            product.Brand?.Name
         );
     }
 }

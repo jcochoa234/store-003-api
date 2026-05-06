@@ -27,7 +27,7 @@ public class GetProductsQueryHandlerTests
             Product.Create("Phone", 499m, categoryId)
         };
         _productRepository
-            .GetPagedAsync(1, 10, Arg.Any<CancellationToken>())
+            .GetPagedWithBrandAsync(1, 10, Arg.Any<System.Linq.Expressions.Expression<Func<Product, bool>>>(), Arg.Any<Func<IQueryable<Product>, IOrderedQueryable<Product>>>(), Arg.Any<CancellationToken>())
             .Returns((products, 2));
 
         var query = new GetProductsQuery(1, 10);
@@ -48,7 +48,7 @@ public class GetProductsQueryHandlerTests
     {
         // Arrange
         _productRepository
-            .GetPagedAsync(1, 10, Arg.Any<CancellationToken>())
+            .GetPagedWithBrandAsync(1, 10, Arg.Any<System.Linq.Expressions.Expression<Func<Product, bool>>>(), Arg.Any<Func<IQueryable<Product>, IOrderedQueryable<Product>>>(), Arg.Any<CancellationToken>())
             .Returns((new List<Product>(), 0));
 
         var query = new GetProductsQuery(1, 10);
@@ -69,7 +69,7 @@ public class GetProductsQueryHandlerTests
         var categoryId = Guid.NewGuid();
         var product = Product.Create("Laptop", 999m, categoryId);
         _productRepository
-            .GetPagedAsync(1, 10, Arg.Any<CancellationToken>())
+            .GetPagedWithBrandAsync(1, 10, Arg.Any<System.Linq.Expressions.Expression<Func<Product, bool>>>(), Arg.Any<Func<IQueryable<Product>, IOrderedQueryable<Product>>>(), Arg.Any<CancellationToken>())
             .Returns((new List<Product> { product }, 1));
 
         var query = new GetProductsQuery(1, 10);

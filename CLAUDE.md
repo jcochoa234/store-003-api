@@ -530,3 +530,10 @@ dotnet run --project Store003Api.Api/Store003Api.Api.csproj
 | `Observability__ServiceName` | `Store003Api.Api` |
 | `Observability__OtlpEndpoint` | `http://jaeger:4317` (or your collector URL) |
 | `Observability__EnableConsoleExporter` | `false` |
+
+---
+
+## GitHub
+
+- **Repo API:** https://github.com/jcochoa234/store-003-api
+- **Repo Frontend:** https://github.com/jcochoa234/store-003-frontend
